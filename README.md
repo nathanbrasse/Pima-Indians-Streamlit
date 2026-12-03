@@ -2,7 +2,7 @@
 
 Diabetes prediction app built with Streamlit, using a Random Forest model trained on the Pima Indians Diabetes dataset.
 
-**Live app:** https://your-app-name.streamlit.app
+**Live app:** https://bda700-group-two.streamlit.app/
 
 ## Run locally
 
