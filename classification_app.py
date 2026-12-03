@@ -136,6 +136,43 @@ with tab_eda:
         st.subheader("Missing values (0 values changed to missing)")
         st.bar_chart(df[ZERO_AS_MISSING].isna().sum())
 
+        # ---------- NEW 1: Feature explorer ----------
+        st.subheader("Feature explorer")
+        feat = st.selectbox("Choose a feature to inspect", features)
+        fdata = df[[feat, "Outcome"]].dropna()
+        bins = np.linspace(fdata[feat].min(), fdata[feat].max(), 21)
+        hist = pd.DataFrame(index=np.round(bins[:-1], 1))
+        for cls, name in enumerate(trgt_names):
+            counts, _ = np.histogram(fdata.loc[fdata["Outcome"] == cls, feat], bins=bins)
+            hist[name] = counts
+        hist.index.name = feat
+        st.bar_chart(hist)
+        st.caption("Distribution of the selected feature, split by diabetes outcome.")
+
+        # ---------- NEW 2: Feature averages by outcome ----------
+        st.subheader("Feature averages: diabetic vs non-diabetic")
+        means = df.groupby("Outcome")[features].mean()
+        means.index = [trgt_names[i] for i in means.index]
+        spread = df[features].max() - df[features].min()
+        norm = (means - df[features].min()) / spread
+        st.bar_chart(norm.T)
+        st.caption("Scaled 0–1 per feature so different units are comparable. Exact averages below.")
+        st.dataframe(means.T)
+
+        # ---------- NEW 3: Correlations ----------
+        st.subheader("Feature correlations")
+        st.dataframe(df[features].corr().round(2))
+        st.caption("Values near 1 or -1 mean two features move together.")
+
+        # ---------- NEW 4: Scatter plot ----------
+        st.subheader("Scatter plot")
+        s1, s2 = st.columns(2)
+        x_feat = s1.selectbox("X axis", features, index=1)   # default Glucose
+        y_feat = s2.selectbox("Y axis", features, index=5)   # default BMI
+        scat = df[[x_feat, y_feat, "Outcome"]].dropna().copy()
+        scat["Group"] = scat["Outcome"].map(dict(enumerate(trgt_names)))
+        st.scatter_chart(scat, x=x_feat, y=y_feat, color="Group")
+
         st.subheader("Summary statistics")
         st.dataframe(df[features].describe().T)
 
