@@ -1,6 +1,6 @@
 # Diabetes Risk Classifier
 
-**Group Two**
+**Group Two** </br>
 **Last Updated**: December 5, 2026
 
 A Streamlit app that predicts diabetes risk from eight patient measurements. It uses a Random Forest model trained on the Pima Indians Diabetes dataset.
